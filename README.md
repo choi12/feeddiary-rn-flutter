@@ -148,7 +148,7 @@ return UserDTOSchema.parse(response.data.resData!); // 검증 + 변환 한 번�
 
 ### 2. 인증 흐름 — 토큰은 Keychain 에, 읽기는 동기로
 
-- OAuth(Google/Apple)로 사용자 식별자(UID)를 받아 자체 백엔드 `/auth/sign-in` 에 위임 → 자체 access token 발급
+- OAuth(Google/Apple)로 사용자 식별자(UID)를 받아 자체 백엔드 `/auth/sign-in` 에 위임 → 자체 access token 발급. 원본 앱과 서버의 계약을 그대로 옮긴 것이라, 요청에는 서버가 검증할 수 있는 증명이 없습니다. 맞는 구조는 클라이언트가 ID 토큰을 보내고, 서버가 서명과 `aud`·`exp` 를 검증한 뒤 `sub` 로 계정을 찾는 것입니다.
 - 신규 사용자(`UnauthorizedError`) → `CreateProfile` 분기
 - **토큰은 Keychain 에 저장** (원본은 토큰도 MMKV 에 뒀는데 현대화하며 옮겼습니다. 그 외 로컬 설정은 MMKV). 앱 부팅 시 in-memory 캐시로 hydrate 해서 인터셉터의 동기 접근(`getAccessToken()`)과 보안 저장을 양립
 - **로그아웃 정리 오케스트레이션**(`useAuthCleanup`): Google 세션(로그인 type 이 `google` 일 때만) · FCM 토큰(데모는 스텁) · Keychain · MMKV · `queryClient.clear` · 네비게이션 reset 을 순차 정리.
